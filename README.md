@@ -63,3 +63,5 @@ python src\simple_guard.py check demo\out_simple\watermark.mp4 --sigfile demo\ou
 cd packages\simple_guard_dart; dart test        # 13/13
 cd apps\camera_guard; flutter analyze; flutter test   # 7/7
 ```
+
+CI（GitHub Actions）在 pull request 与 `main` 推送时运行测试。正式签名 APK 仅在配置了 Android 签名 secrets 时构建。仓库不提交 keystore 或 `key.properties`；若曾用演示密钥发过包，正式升级前必须轮换签名密钥。
