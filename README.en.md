@@ -64,8 +64,8 @@ cd packages\simple_guard_dart; dart test              # 13/13
 cd apps\camera_guard; flutter analyze; flutter test    # 7/7
 ```
 
-CI (GitHub Actions) builds the release APK on every push to `main`.
+CI (GitHub Actions) runs tests on pull requests and on every push to `main`. A production-signed release APK is built only when Android signing secrets are configured.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The committed keystore is a demo signing key; replace it with your own for real releases.
+MIT — see [LICENSE](LICENSE). Release signing uses a local `key.properties` or CI secrets; do not commit a keystore. If you previously shipped the demo key, rotate it before production upgrades.

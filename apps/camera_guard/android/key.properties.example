@@ -1,0 +1,6 @@
+# Copy to key.properties and fill in local values. Never commit key.properties or *.jks.
+# CI should set ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD instead.
+storePassword=
+keyPassword=
+keyAlias=
+storeFile=../keystore/release.jks

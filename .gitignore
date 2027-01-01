@@ -23,6 +23,7 @@ dist/
 .DS_Store
 Thumbs.db
 
-# ---- 签名密钥 ----
-# 按仓库约定：演示 keystore（android/keystore/ + key.properties）随仓库提交，
-# 以便 CI 与本机一键出包；正式发布请务必替换为自己的 keystore。
+# ---- 签名密钥（禁止提交）----
+*.jks
+*.keystore
+key.properties

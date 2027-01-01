@@ -7,12 +7,31 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+fun envOrBlank(name: String): String? =
+    System.getenv(name)?.takeIf { it.isNotBlank() }
+
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
-val hasReleaseKeystore = keystorePropertiesFile.exists()
-if (hasReleaseKeystore) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+if (keystorePropertiesFile.exists()) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
+
+fun signingValue(envName: String, propertyName: String): String? =
+    envOrBlank(envName) ?: (keystoreProperties[propertyName] as String?)?.takeIf { it.isNotBlank() }
+
+val releaseStorePassword = signingValue("ANDROID_KEYSTORE_PASSWORD", "storePassword")
+val releaseKeyPassword = signingValue("ANDROID_KEY_PASSWORD", "keyPassword")
+val releaseKeyAlias = signingValue("ANDROID_KEY_ALIAS", "keyAlias")
+val releaseStoreFilePath =
+    envOrBlank("ANDROID_KEYSTORE_PATH")
+        ?: (keystoreProperties["storeFile"] as String?)?.takeIf { it.isNotBlank() }
+val releaseStoreFile = releaseStoreFilePath?.let { file(it) }
+val hasReleaseKeystore =
+    releaseStorePassword != null &&
+        releaseKeyPassword != null &&
+        releaseKeyAlias != null &&
+        releaseStoreFile != null &&
+        releaseStoreFile.exists()
 
 android {
     namespace = "com.videoguard.camera_guard"
@@ -35,17 +54,18 @@ android {
     signingConfigs {
         create("release") {
             if (hasReleaseKeystore) {
-                keyAlias = keystoreProperties["keyAlias"] as String
-                keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = file(keystoreProperties["storeFile"] as String)
-                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
             }
         }
     }
 
     buildTypes {
         release {
-            // 有正式 keystore 用正式签名；否则退回 debug 签名（仅限本地调试）
+            // Release credentials come from env vars or a local key.properties.
+            // If either is missing, fall back to debug signing for local/PR builds.
             signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")
             } else {

@@ -88,5 +88,5 @@ python src\simple_guard.py check 疑似视频.mp4 --sigfile 收到的.sgd
 - 重编码（哪怕画面看着一样）也会报警 —— 本方案验收标准是"文件零改动"，比"画面级检测"更严格；
 - 签名耗时 = 哈希时间 + 拷贝时间（I/O），桌面 JIT 基准 173 MiB/s；手机实测以真机为准；
 - iOS 包需在 Mac 上用 `flutter build ios` 构建（代码已跨平台就绪）；
-- release 签名 keystore 为演示用（`android/keystore/`，密码见 `key.properties`）；正式发布请替换为自己的 keystore；
+- release 签名从本地 `key.properties` 或环境变量读取，仓库不提交 keystore / 密码；若曾用演示密钥发过包，正式升级前必须轮换签名密钥；
 - 构建环境注意：Gradle 发行包已切腾讯镜像（`gradle-wrapper.properties`）；若 pub 缓存（C 盘）与工程（D 盘）不同盘，Kotlin 增量缓存会跨盘符失败，已在 `gradle.properties` 关闭增量编译（`kotlin.incremental=false`）。
